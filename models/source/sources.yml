@@ -1,0 +1,14 @@
+version: 2
+
+sources:
+  - name: analytics
+    description: "This is a source for my data"
+    database: dev_yuvraj_gurav
+    schema: analytics
+    tables:
+      - name: fact_sales
+      - name: fact_returns
+      - name: dim_date
+      - name: dim_store
+      - name: dim_product
+      - name: dim_customer
