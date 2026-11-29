@@ -1,0 +1,20 @@
+version: 2
+
+sources:
+  - name: analytics
+    description: "Analytics source tables used by the bronze models."
+    database: "{{ target.catalog }}"
+    schema: analytics
+    tables:
+      - name: fact_sales
+        description: "Sales transaction records."
+      - name: fact_returns
+        description: "Product return transaction records."
+      - name: dim_date
+        description: "Date dimension records."
+      - name: dim_store
+        description: "Store dimension records."
+      - name: dim_product
+        description: "Product dimension records."
+      - name: dim_customer
+        description: "Customer dimension records."
