@@ -1,0 +1,58 @@
+WITH SALES AS(
+    SELECT
+        SALES_ID,
+        PRODUCT_SK,
+        CUSTOMER_SK,
+        {{ multiply('UNIT_PRICE','QUANTITY') }} AS CALCULATED_GROSS_AMOUNT,
+        GROSS_AMOUNT,
+        PAYMENT_METHOD
+    FROM
+        {{ ref("bronze_sales") }}
+),
+
+PRODUCTS AS(
+    SELECT
+        PRODUCT_SK,
+        CATEGORY
+    FROM
+        {{ ref("bronze_product") }}
+),
+
+CUSTOMER AS(
+    SELECT
+        CUSTOMER_SK,
+        CASE
+        WHEN GENDER = 'M' THEN 'MALE'
+        WHEN GENDER = 'F' THEN 'FEMALE'
+        ELSE 'OTHER'
+        END AS GENDER
+    FROM
+        {{ ref("bronze_customer")}}
+),
+
+JOINED_QUERY AS(
+SELECT
+    SALES.SALES_ID,
+    SALES.GROSS_AMOUNT,
+    SALES.PAYMENT_METHOD,
+    PRODUCTS.CATEGORY,
+    CUSTOMER.GENDER
+FROM
+    SALES
+JOIN
+    PRODUCTS ON SALES.PRODUCT_SK = PRODUCTS.PRODUCT_SK
+JOIN
+    CUSTOMER ON SALES.CUSTOMER_SK = CUSTOMER.CUSTOMER_SK
+)
+
+SELECT
+    CATEGORY,
+    GENDER,
+    SUM(GROSS_AMOUNT) AS TOTAL_SALES
+FROM
+    JOINED_QUERY
+GROUP BY
+    CATEGORY,
+    GENDER
+ORDER BY
+    TOTAL_SALES DESC
